@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pastelería Dulce Sabor - Admin</title>
+
+    <!-- Firebase v10 compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css' rel='stylesheet' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+
+    <!-- EmailJS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function () { emailjs.init("bPLKdyCACSLBR9mbR"); })();
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500&display=swap');
+
+        :root {
+            --primary: #ec4899;
+            --primary-dark: #db2777;
+            --secondary: #9f1239;
+            --light: #fff1f2;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #fecaca;
+            padding: 12px 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .container {
+            max-width: 1900px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-placeholder {
+            background: var(--primary);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: var(--secondary);
+            margin-left: 12px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 32px;
+            margin-left: auto;
+            align-items: center;
+        }
+
+        nav a, nav button {
+            color: var(--secondary);
+            text-decoration: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        nav a:hover, nav button:hover {
+            color: var(--primary);
+        }
+
+        .admin-section {
+            padding: 48px 24px;
+            flex-grow: 1;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: var(--secondary);
+            margin-bottom: 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 2px;
+            background: var(--primary);
+            margin: 8px auto 0;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #fecaca;
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .product-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .product-form input,
+        .product-form textarea,
+        .product-form select {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+
+        .btn-add-product {
+            grid-column: span 2;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-add-product:disabled {
+            background: #fecaca;
+            cursor: not-allowed;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed #fecaca;
+            border-radius: 8px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f9f9f9;
+            color: #666;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+
+        .category-filter {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            background: #fecaca;
+            color: var(--secondary);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .product-card {
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 12px;
+        }
+
+        .product-info h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            color: var(--secondary);
+        }
+
+        .product-info .category {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-edit {
+            background: #fbbf24;
+            color: #92400e;
+            border: none;
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            background: #fecaca;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--secondary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        footer {
+            background: var(--secondary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        #calendarContainer {
+            min-height: 620px;
+            margin-top: 10px;
+        }
+
+        .fc-event {
+            border-radius: 8px !important;
+            padding: 4px 8px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+        }
+
+        .fc-event.reserved { background: #f59e0b !important; border-color: #f59e0b !important; }
+        .fc-event.confirmed { background: #8b5cf6 !important; border-color: #8b5cf6 !important; }
+        .fc-event.payment_validated { background: #6366f1 !important; border-color: #6366f1 !important; }
+        .fc-event.processing { background: #60a5fa !important; border-color: #60a5fa !important; }
+        .fc-event.completed { background: #34d399 !important; border-color: #34d399 !important; }
+        .fc-event.cancelled { background: #ef4444 !important; border-color: #ef4444 !important; }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .reserved { background: #f59e0b; }
+        .confirmed { background: #8b5cf6; }
+        .payment_validated { background: #6366f1; }
+        .processing { background: #60a5fa; }
+        .completed { background: #34d399; }
+        .cancelled { background: #ef4444; }
+
+        @media (max-width:768px) {
+            .product-form { grid-template-columns: 1fr; }
+            .btn-add-product { grid-column: span 1; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo-container">
+                <div class="logo-placeholder">Logo</div>
+                <h1>Pastelería Dulce Sabor</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="catalog.html">Catálogo</a></li>
+                    <li><a href="orders.html">Mis Pedidos</a></li>
+                    <li><a href="favorites.html">Favoritos</a></li>
+                    <li id="authLink"><a href="auth.html">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="admin-section">
+        <div class="container">
+            <h2 class="section-title">Panel de Administración</h2>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="products">Productos</button>
+                <button class="tab" data-tab="calendar">Calendario</button>
+                <button class="tab" data-tab="orders">Pedidos</button>
+            </div>
+
+            <!-- PRODUCTOS -->
+            <div id="products" class="tab-content">
+                <div class="product-form">
+                    <input type="text" id="productName" placeholder="Nombre del pastel" required>
+                    <select id="productCategory" required>
+                        <option value="">Categoría</option>
+                        <option value="caballero">Caballero</option>
+                        <option value="dama">Dama</option>
+                        <option value="infantiles">Infantiles</option>
+                        <option value="todos">Para todos</option>
+                        <option value="sencilla">Decoración sencilla</option>
+                    </select>
+
+                    <div style="grid-column:span 2;">
+                        <label>Foto</label>
+                        <input type="file" id="productImage" accept="image/*">
+                        <div class="image-preview" id="imagePreview"><small>Sube una foto</small></div>
+                    </div>
+
+                    <textarea id="productDescription" placeholder="Descripción (opcional)" rows="2"></textarea>
+
+                    <div style="grid-column:span 2;">
+                        <label style="font-weight:600;color:var(--secondary);">Tamaños y precio base</label>
+                        <div id="sizesContainer"></div>
+                        <button type="button" id="addSizeBtn" style="margin-top:10px; padding:8px 16px; background:var(--primary); color:white; border:none; border-radius:6px; cursor:pointer;">+ Añadir tamaño</button>
+                    </div>
+
+                    <div style="grid-column:span 2;">
+                        <label style="font-weight:600;color:var(--secondary);">Sabores y extra</label>
+                        <div id="flavorsContainer"></div>
+                        <button type="button" id="addFlavorBtn" style="margin-top:10px; padding:8px 16px; background:var(--primary); color:white; border:none; border-radius:6px; cursor:pointer;">+ Añadir sabor</button>
+                    </div>
+
+                    <button type="button" id="saveProductBtn" class="btn-add-product">Guardar Producto</button>
+                </div>
+
+                <div class="category-filter">
+                    <button class="category-btn active" data-category="">Todos</button>
+                    <button class="category-btn" data-category="caballero">Caballero</button>
+                    <button class="category-btn" data-category="dama">Dama</button>
+                    <button class="category-btn" data-category="infantiles">Infantiles</button>
+                    <button class="category-btn" data-category="todos">Para todos</button>
+                    <button class="category-btn" data-category="sencilla">Sencilla</button>
+                </div>
+
+                <div class="products-grid" id="adminProductsGrid"></div>
+            </div>
+
+            <!-- CALENDARIO -->
+            <div id="calendar" class="tab-content" style="display:none;">
+                <div style="background:white; border-radius:12px; padding:25px; box-shadow:0 4px 15px rgba(0,0,0,0.08);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 style="margin:0; color:var(--secondary);">Pedidos Agendados</h3>
+                        <select id="statusFilter" style="padding:8px 12px; border-radius:6px;">
+                            <option value="">Todos</option>
+                            <option value="reserved">Reservado</option>
+                            <option value="confirmed">Confirmado</option>
+                            <option value="payment_validated">Comprobante Validado</option>
+                            <option value="processing">En preparación</option>
+                            <option value="completed">Listo</option>
+                            <option value="cancelled">Cancelado</option>
+                        </select>
+                    </div>
+                    <div id="calendarContainer"></div>
+                </div>
+            </div>
+
+            <!-- PEDIDOS -->
+            <div id="orders" class="tab-content" style="display:none;">
+                <div style="background:white;border-radius:12px;padding:25px;box-shadow:0 4px 15px rgba(0,0,0,0.08);">
+                    <h3 style="margin-bottom:20px;color:var(--secondary);">Todos los Pedidos</h3>
+
+                    <!-- Aquí se eliminaron los filtros de fecha y el select de estado -->
+                    <div style="margin-bottom:20px;text-align:right;">
+                        <button id="clearFiltersBtn" style="background:#6b7280;color:white;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;">Limpiar filtros</button>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+                            <thead style="background:#fecaca; color:var(--secondary);">
+                                <tr>
+                                    <th style="padding:12px;">Fecha/Hora</th>
+                                    <th style="padding:12px;">Cliente / Teléfono</th>
+                                    <th style="padding:12px;">Productos</th>
+                                    <th style="padding:12px; text-align:center;">Total</th>
+                                    <th style="padding:12px; text-align:center;">Comprobante</th>
+                                    <th style="padding:12px; text-align:center;">Estado</th>
+                                    <th style="padding:12px; text-align:center;">Progreso</th>
+                                    <th style="padding:12px; text-align:center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODALES -->
+            <div class="modal" id="dayModal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modalDayTitle">Pedidos del día</h3>
+                        <button class="modal-close" id="closeModal">X</button>
+                    </div>
+                    <div class="modal-body" id="modalBody" style="padding:20px;"></div>
+                </div>
+            </div>
+
+            <div class="modal" id="proofModal">
+                <div class="modal-content" style="max-width:600px;">
+                    <div class="modal-header">
+                        <h3>Comprobante de Pago</h3>
+                        <button class="modal-close" onclick="document.getElementById('proofModal').classList.remove('open')">X</button>
+                    </div>
+                    <div class="modal-body" style="text-align:center;padding:30px;">
+                        <img id="proofImage" src="" style="max-width:100%;max-height:70vh;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Pastelería Dulce Sabor</p>
+    </footer>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCcP-o0ptLQM5vOOB0O0Z8hZH_KFv3Uvm8",
+            authDomain: "pasteleria-e3386.firebaseapp.com",
+            projectId: "pasteleria-e3386",
+            storageBucket: "pasteleria-e3386.firebasestorage.app",
+            messagingSenderId: "365968659983",
+            appId: "1:365968659983:web:2d904933f8f7a91094f57a"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let calendar = null;
+        let allOrders = [];
+        let currentEditingId = null;
+
+        // ==================== BARRA DE PROGRESO ====================
+        function showProgressBar(step) {
+            const steps = [
+                { num: 1, icon: "⏳", label: "Reservado" },
+                { num: 2, icon: "🧾", label: "Confirmado" },
+                { num: 3, icon: "💰", label: "Comprobante Validado" },
+                { num: 4, icon: "👩‍🍳", label: "En preparación" },
+                { num: 5, icon: "🎂", label: "Listo" }
+            ];
+           
+            let html = `<div style="margin:20px 0; padding:18px; background:#fdf2f8; border-radius:16px; border-left:6px solid #ec4899;">`;
+            html += `<div style="display:flex; flex-direction:column; gap:22px; position:relative;">`;
+
+            steps.forEach((s, i) => {
+                const isActive = step >= s.num;
+                const isCurrent = step === s.num;
+                const bgColor = isActive ? '#10b981' : '#e5e7eb';
+                const shadow = isCurrent ? '0 0 0 6px rgba(16,185,129,0.35)' : '0 4px 12px rgba(0,0,0,0.15)';
+
+                html += `
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <div style="width:52px;height:52px;border-radius:50%;background:${bgColor};color:white;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:${shadow};">${s.icon}</div>
+                    <div style="font-size:14.5px;color:${isActive ? '#1f2937' : '#9ca3af'};font-weight:${isCurrent ? '700' : '500'};">${s.label}</div>
+                </div>`;
+
+                if (i < steps.length - 1) {
+                    html += `<div style="position:absolute;left:26px;top:62px;height:50px;width:5px;background:${step > s.num ? '#10b981' : '#e2e8f0'};z-index:1;border-radius:3px;"></div>`;
+                }
+            });
+
+            html += `</div></div>`;
+            return html;
+        }
+
+        function getStepFromStatus(status) {
+            const map = { reserved: 1, confirmed: 2, payment_validated: 3, processing: 4, completed: 5 };
+            return map[status] || 1;
+        }
+
+        // ==================== CARGA DE PEDIDOS (con botón llamar) ====================
+        async function loadOrdersTable() {
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:#999;">Cargando...</td></tr>';
+
+            try {
+                const snap = await db.collection('orders').orderBy('createdAt', 'desc').limit(200).get();
+
+                tbody.innerHTML = '';
+                if (snap.empty) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:#aaa;">No hay pedidos</td></tr>';
+                    return;
+                }
+
+                snap.forEach(doc => {
+                    const o = doc.data();
+                    o.id = doc.id;
+                    const status = o.status || 'reserved';
+
+                    let items = '';
+                    o.items?.forEach(i => {
+                        items += `${i.name} ×${i.quantity}<br>`;
+                        if (i.dedicatoria) items += `<i style="color:#d9468f;">“${i.dedicatoria}”</i><br>`;
+                    });
+
+                    const proofBtn = o.paymentProofBase64 
+                        ? `<button onclick="showProof('${o.paymentProofBase64}')" style="background:var(--primary);color:white;padding:6px 12px;border:none;border-radius:6px;cursor:pointer;">Ver</button>`
+                        : '—';
+
+                    // BOTÓN LLAMAR
+                    const phone = o.phone || '';
+                    const callBtn = phone 
+                        ? `<a href="tel:${phone}" style="display:inline-block;background:#10b981;color:white;padding:6px 12px;border-radius:6px;text-decoration:none;margin:2px;">Llamar ${phone}</a>`
+                        : '<span style="color:#999;">Sin teléfono</span>';
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td style="padding:12px;">${o.scheduledDate || '-'}<br><small>${o.scheduledTime || ''}</small></td>
+                        <td style="padding:12px;"><strong>${o.userEmail}</strong><br><small>${phone || 'Sin teléfono'}</small></td>
+                        <td style="padding:12px;">${items}</td>
+                        <td style="padding:12px;text-align:center;">$${o.total?.toFixed(2) || '0.00'}</td>
+                        <td style="padding:12px;text-align:center;">${proofBtn}</td>
+                        <td style="padding:12px;text-align:center;">
+                            <select onchange="updateOrderStatus('${o.id}', this.value)" style="padding:8px;border-radius:6px;">
+                                <option value="reserved"          ${status==='reserved' ? 'selected' : ''}>Reservado</option>
+                                <option value="confirmed"         ${status==='confirmed' ? 'selected' : ''}>Confirmado</option>
+                                <option value="payment_validated" ${status==='payment_validated' ? 'selected' : ''}>Comprobante Validado</option>
+                                <option value="processing"        ${status==='processing' ? 'selected' : ''}>En preparación</option>
+                                <option value="completed"         ${status==='completed' ? 'selected' : ''}>Pastel Listo</option>
+                                <option value="cancelled"         ${status==='cancelled' ? 'selected' : ''}>Cancelado</option>
+                            </select>
+                        </td>
+                        <td style="padding:12px;vertical-align:top;">${showProgressBar(getStepFromStatus(status))}</td>
+                        <td style="padding:12px;text-align:center;">
+                            ${callBtn}
+                            <button onclick="sendStatusEmail('${o.id}')" style="background:#10b981;color:white;padding:6px 12px;border:none;border-radius:6px;margin:2px;">Correo</button>
+                            <button onclick="deleteOrder('${o.id}')" style="background:#ef4444;color:white;padding:6px 12px;border:none;border-radius:6px;margin:2px;">Eliminar</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error("Error:", err);
+                tbody.innerHTML = '<tr><td colspan="8" style="color:red;padding:20px;">Error al cargar pedidos.</td></tr>';
+            }
+        }
+
+        // El botón "Limpiar filtros" ya no hace nada porque no hay filtros, pero queda por estética
+        document.getElementById('clearFiltersBtn').onclick = () => loadOrdersTable();
+
+        // ==================== CALENDARIO ====================
+        const statusFilter = document.getElementById('statusFilter');
+        const dayModal = document.getElementById('dayModal');
+        const modalDayTitle = document.getElementById('modalDayTitle');
+        const modalBody = document.getElementById('modalBody');
+        const closeModal = document.getElementById('closeModal');
+
+        closeModal.onclick = () => dayModal.classList.remove('open');
+        dayModal.onclick = e => { if (e.target === dayModal) dayModal.classList.remove('open'); };
+
+        async function loadOrdersForCalendar() {
+            try {
+                const snap = await db.collection('orders').get();
+                allOrders = [];
+                snap.forEach(doc => {
+                    const o = doc.data();
+                    o.id = doc.id;
+                    if (o.scheduledDate) allOrders.push(o);
+                });
+                renderCalendar();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderCalendar() {
+            const status = statusFilter.value;
+            const events = [];
+
+            const grouped = {};
+            allOrders.forEach(order => {
+                if (status && order.status !== status) return;
+                const date = order.scheduledDate;
+                if (!date) return;
+
+                if (!grouped[date]) grouped[date] = { count: 0, total: 0, orders: [] };
+                grouped[date].count++;
+                grouped[date].total += order.total || 0;
+                grouped[date].orders.push(order);
+            });
+
+            Object.keys(grouped).forEach(date => {
+                const g = grouped[date];
+                events.push({
+                    title: `${g.count} pedido${g.count > 1 ? 's' : ''} - $${g.total.toFixed(2)}`,
+                    start: date,
+                    allDay: true,
+                    classNames: [g.orders[0].status || 'reserved'],
+                    extendedProps: { orders: g.orders, date }
+                });
+            });
+
+            if (calendar) calendar.destroy();
+            calendar = new FullCalendar.Calendar(document.getElementById('calendarContainer'), {
+                initialView: 'dayGridMonth',
+                locale: 'es',
+                headerToolbar: { left: 'prev,next today', center: 'title', right: '' },
+                events: events,
+                eventClick: function (info) {
+                    const orders = info.event.extendedProps.orders;
+                    const date = info.event.extendedProps.date;
+
+                    modalDayTitle.textContent = `Pedidos del ${new Date(date).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+                    modalBody.innerHTML = '';
+
+                    orders.forEach(order => {
+                        let items = '';
+                        order.items.forEach(i => {
+                            items += `<strong>${i.name}</strong> ×${i.quantity}`;
+                            if (i.dedicatoria) items += ` — <i>“${i.dedicatoria}”</i>`;
+                            items += '<br>';
+                        });
+
+                        const statusNames = { reserved: 'Reservado', confirmed: 'Confirmado', payment_validated: 'Comprobante Validado', processing: 'En preparación', completed: 'Listo', cancelled: 'Cancelado' };
+                        const statusClass = order.status || 'reserved';
+
+                        const card = document.createElement('div');
+                        card.style = 'background:#f8f9fa;padding:18px;border-radius:10px;margin-bottom:15px;border-left:4px solid var(--primary);';
+                        card.innerHTML = `
+                            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                <strong>${order.userEmail}</strong>
+                                <span class="status-badge ${statusClass}">${statusNames[statusClass]}</span>
+                            </div>
+                            <div>${items}</div>
+                            <p><strong>Total:</strong> $${(order.total || 0).toFixed(2)} — <strong>Hora:</strong> ${order.scheduledTime || 'No especificada'}</p>
+                        `;
+                        modalBody.appendChild(card);
+                    });
+
+                    dayModal.classList.add('open');
+                }
+            });
+            calendar.render();
+        }
+
+        statusFilter.onchange = renderCalendar;
+
+        // ==================== PESTAÑAS ====================
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).style.display = 'block';
+
+                if (tab.dataset.tab === 'orders') loadOrdersTable();
+                if (tab.dataset.tab === 'calendar') loadOrdersForCalendar();
+                if (tab.dataset.tab === 'products') loadProducts();
+            });
+        });
+
+        // ==================== AUTH ====================
+        auth.onAuthStateChanged(async user => {
+            if (user) {
+                const snap = await db.collection('users').doc(user.uid).get();
+                if (snap.exists && snap.data().role === 'admin') {
+                    document.getElementById('authLink').innerHTML = '<button id="signOutBtn">Cerrar Sesión</button>';
+                    document.getElementById('signOutBtn').onclick = () => auth.signOut();
+                } else {
+                    location.href = 'index.html';
+                }
+            } else {
+                location.href = 'auth.html';
+            }
+        });
+
+        // ==================== PRODUCTOS (todo igual que antes) ====================
+        const sizesContainer = document.getElementById('sizesContainer');
+        const flavorsContainer = document.getElementById('flavorsContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const productImageInput = document.getElementById('productImage');
+        const saveProductBtn = document.getElementById('saveProductBtn');
+        const adminProductsGrid = document.getElementById('adminProductsGrid');
+
+        const categoryNames = { caballero: 'Caballero', dama: 'Dama', infantiles: 'Infantiles', todos: 'Para todos', sencilla: 'Decoración sencilla' };
+
+        function addSizeRow(name = '', price = '') {
+            const row = document.createElement('div');
+            row.style = 'display:grid; grid-template-columns:1fr 1fr auto; gap:10px; margin-bottom:10px; align-items:end;';
+            row.innerHTML = `
+                <input type="text" class="size-name" value="${name}" placeholder="Ej: 15 porciones" required>
+                <input type="number" class="size-price" value="${price}" step="0.01" placeholder="Precio base" required>
+                <button type="button" style="color:#ef4444; font-size:20px; height:40px; width:40px;">×</button>
+            `;
+            row.querySelector('button').onclick = () => {
+                if (document.querySelectorAll('#sizesContainer > div').length > 1) {
+                    row.remove();
+                } else {
+                    alert('Debe haber al menos un tamaño');
+                }
+            };
+            sizesContainer.appendChild(row);
+        }
+
+        function addFlavorRow(name = '', extra = 0) {
+            const row = document.createElement('div');
+            row.style = 'display:grid; grid-template-columns:1fr 1fr auto; gap:10px; margin-bottom:10px; align-items:end;';
+            row.innerHTML = `
+                <input type="text" class="flavor-name" value="${name}" placeholder="Nombre del sabor" required>
+                <input type="number" class="flavor-extra" value="${extra}" step="0.01" placeholder="Extra ($)">
+                <button type="button" style="color:#ef4444; font-size:20px; height:40px; width:40px;">×</button>
+            `;
+            row.querySelector('button').onclick = () => row.remove();
+            flavorsContainer.appendChild(row);
+        }
+
+        document.getElementById('addSizeBtn').addEventListener('click', () => addSizeRow());
+        document.getElementById('addFlavorBtn').addEventListener('click', () => addFlavorRow());
+
+        // Valores iniciales
+        addSizeRow('10-12 porciones', 450);
+        addSizeRow('20-25 porciones', 750);
+        addFlavorRow('Vainilla', 0);
+        addFlavorRow('Chocolate', 80);
+        addFlavorRow('Red Velvet', 150);
+
+        productImageInput.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = ev => imagePreview.innerHTML = `<img src="${ev.target.result}">`;
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.innerHTML = '<small>Sube una foto</small>';
+            }
+        });
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        saveProductBtn.onclick = async () => {
+            const name = document.getElementById('productName').value.trim();
+            const category = document.getElementById('productCategory').value;
+            const description = document.getElementById('productDescription').value.trim();
+            const file = productImageInput.files[0];
+
+            const sizes = [];
+            document.querySelectorAll('#sizesContainer > div').forEach(r => {
+                const n = r.querySelector('.size-name').value.trim();
+                const p = r.querySelector('.size-price').value;
+                if (n && p && !isNaN(parseFloat(p))) {
+                    sizes.push({ name: n, price: parseFloat(p) });
+                }
+            });
+
+            const flavors = [];
+            document.querySelectorAll('#flavorsContainer > div').forEach(r => {
+                const n = r.querySelector('.flavor-name').value.trim();
+                const e = parseFloat(r.querySelector('.flavor-extra').value) || 0;
+                if (n) {
+                    flavors.push({ name: n, extra: e });
+                }
+            });
+
+            if (!name || !category || sizes.length === 0) {
+                alert('Faltan datos obligatorios');
+                return;
+            }
+
+            try {
+                saveProductBtn.disabled = true;
+                saveProductBtn.textContent = currentEditingId ? 'Actualizando...' : 'Guardando...';
+
+                let imageBase64 = null;
+                if (file) imageBase64 = await fileToBase64(file);
+
+                const data = { name, category, description: description || '', sizes, flavors };
+                if (imageBase64) data.image = imageBase64;
+
+                if (currentEditingId) {
+                    await db.collection('products').doc(currentEditingId).update(data);
+                    alert('Producto actualizado');
+                } else {
+                    data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('products').add(data);
+                    alert('Producto creado');
+                }
+
+                resetForm();
+                loadProducts();
+
+            } catch (e) {
+                console.error(e);
+                alert('Error: ' + e.message);
+            } finally {
+                saveProductBtn.disabled = false;
+                saveProductBtn.textContent = currentEditingId ? 'Actualizar Producto' : 'Guardar Producto';
+            }
+        };
+
+        window.editProduct = async id => {
+            const doc = await db.collection('products').doc(id).get();
+            const p = doc.data();
+
+            currentEditingId = id;
+            document.getElementById('productName').value = p.name;
+            document.getElementById('productCategory').value = p.category;
+            document.getElementById('productDescription').value = p.description || '';
+            imagePreview.innerHTML = `<img src="${p.image}">`;
+            productImageInput.value = '';
+
+            sizesContainer.innerHTML = '';
+            flavorsContainer.innerHTML = '';
+            p.sizes.forEach(s => addSizeRow(s.name, s.price));
+            p.flavors.forEach(f => addFlavorRow(f.name, f.extra));
+
+            saveProductBtn.textContent = 'Actualizar Producto';
+        };
+
+        window.deleteProduct = id => {
+            if (confirm('¿Eliminar producto?')) {
+                db.collection('products').doc(id).delete().then(() => loadProducts());
+            }
+        };
+
+        async function loadProducts() {
+            const snapshot = await db.collection('products').orderBy('createdAt', 'desc').get();
+            adminProductsGrid.innerHTML = '';
+
+            snapshot.forEach(doc => {
+                const p = doc.data();
+                p.id = doc.id;
+
+                const catName = categoryNames[p.category] || p.category;
+                const sizesText = p.sizes?.map(s => `${s.name}: $${s.price}`).join('<br>') || '';
+                const flavorsText = p.flavors?.map(f => `${f.name} (+$${f.extra})`).join('<br>') || '';
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.dataset.category = p.category || '';
+                card.innerHTML = `
+                    <img src="${p.image || 'https://via.placeholder.com/250'}" alt="${p.name}">
+                    <div class="product-info">
+                        <div class="category">${catName}</div>
+                        <h3>${p.name}</h3>
+                        <div style="font-size:13px;line-height:1.5;">
+                            <strong>Tamaños:</strong><br>${sizesText}<br><br>
+                            <strong>Sabores:</strong><br>${flavorsText}
+                        </div>
+                        <div class="product-actions">
+                            <button class="btn-edit" onclick="editProduct('${doc.id}')">Editar</button>
+                            <button class="btn-delete" onclick="deleteProduct('${doc.id}')">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+                adminProductsGrid.appendChild(card);
+            });
+
+            const active = document.querySelector('.category-btn.active');
+            if (active) filterProducts(active.dataset.category);
+        }
+
+        function filterProducts(category) {
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.style.display = (!category || card.dataset.category === category) ? '' : 'none';
+            });
+        }
+
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterProducts(btn.dataset.category);
+            });
+        });
+
+        // ==================== MOSTRAR COMPROBANTE ====================
+        window.showProof = function (base64) {
+            document.getElementById('proofImage').src = base64;
+            document.getElementById('proofModal').classList.add('open');
+        };
+
+        // ==================== CORREO Y ELIMINAR PEDIDO ====================
+        window.sendStatusEmail = async (orderId) => {
+            if (!confirm('¿Enviar correo al cliente con el estado actual del pedido?')) return;
+
+            try {
+                const doc = await db.collection('orders').doc(orderId).get();
+                const order = doc.data();
+
+                const mensajes = {
+                    reserved: "Hemos recibido tu pedido. En breve confirmaremos el pago y te avisaremos.",
+                    confirmed: "¡Tu pago ha sido confirmado! Ya estamos preparando tu pastel con mucho cariño.",
+                    payment_validated: "¡Tu comprobante ha sido validado! Todo en orden.",
+                    processing: "¡Tu pastel ya está en el horno! Te avisaremos cuando esté listo.",
+                    completed: "¡Tu pedido ya está listo! Puedes pasar a recogerlo cuando gustes.",
+                    cancelled: "Tu pedido ha sido cancelado. Si tienes dudas, contáctanos."
+                };
+
+                const mensaje = mensajes[order.status] || "Gracias por tu pedido. Te mantendremos informado.";
+
+                await emailjs.send("default_service", "template_3bcus9n", {
+                    to_email: order.userEmail,
+                    customer_name: order.userName || order.userEmail.split('@')[0],
+                    order_id: orderId.substring(0, 8).toUpperCase(),
+                    items_list: order.items.map(i => `• ${i.name} ×${i.quantity}${i.dedicatoria ? ` — "${i.dedicatoria}"` : ''}`).join('\n'),
+                    total_amount: order.total.toFixed(2),
+                    scheduled_date: order.scheduledDate,
+                    scheduled_time: order.scheduledTime || 'No especificada',
+                    message: mensaje
+                });
+
+                alert('Correo enviado a ' + order.userEmail);
+            } catch (err) {
+                console.error(err);
+                alert('Error al enviar el correo');
+            }
+        };
+
+        window.deleteOrder = async (orderId) => {
+            if (!confirm('¿Estás seguro de eliminar este pedido?\n\nEsta acción NO se puede deshacer.')) return;
+
+            try {
+                await db.collection('orders').doc(orderId).delete();
+                alert('Pedido eliminado');
+                loadOrdersTable();
+                loadOrdersForCalendar();
+            } catch (err) {
+                console.error(err);
+                alert('Error al eliminar');
+            }
+        };
+
+        window.updateOrderStatus = async (id, newStatus) => {
+            await db.collection('orders').doc(id).update({ status: newStatus });
+            loadOrdersTable();
+            loadOrdersForCalendar();
+        };
+
+        function resetForm() {
+            document.getElementById('productName').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productDescription').value = '';
+            productImageInput.value = '';
+            imagePreview.innerHTML = '<small>Sube una foto</small>';
+            
+            sizesContainer.innerHTML = '';
+            flavorsContainer.innerHTML = '';
+            
+            addSizeRow('10-12 porciones', 450);
+            addSizeRow('20-25 porciones', 750);
+            addFlavorRow('Vainilla', 0);
+            addFlavorRow('Chocolate', 80);
+            addFlavorRow('Red Velvet', 150);
+
+            currentEditingId = null;
+            saveProductBtn.textContent = 'Guardar Producto';
+        }
+
+        // ==================== INICIALIZACIÓN ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('.tab.active').click();
+        });
+    </script>
+</body>
+
+</html>

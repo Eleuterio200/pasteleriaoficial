@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastelería Dulce Sabor - Tortas, Postres y Más</title>
+  <meta name="description"
+    content="Pastelería artesanal en tu ciudad. Tortas personalizadas, postres únicos y entrega a domicilio.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ec4899;
+      --primary-dark: #db2777;
+      --secondary: #9f1239;
+      --light: #fff1f2;
+      --light-alt: #fecaca;
+      --dark: #1f2937;
+      --gray: #6b7280;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'Playfair Display', serif;
+      color: var(--secondary);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background-color: var(--light-alt);
+      padding: 16px 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      background: var(--primary);
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-right: 12px;
+    }
+
+    .logo h1 {
+      font-size: 26px;
+      color: var(--secondary);
+      margin: 0;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 32px;
+    }
+
+    nav a {
+      color: var(--secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: var(--primary);
+    }
+
+    .auth-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .auth-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .hero {
+      height: 100vh;
+      min-height: 500px;
+      background: url('https://i.pinimg.com/736x/6d/cd/0c/6dcd0c0d08a11fa494e8992cd00bcc9a.jpg') center center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .hero-content {
+      max-width: 900px;
+      padding: 50px;
+      border-radius: 25px;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      animation: fadeInUp 1.2s ease;
+    }
+
+    .hero h1 {
+      font-size: 66px;
+      margin-bottom: 25px;
+      color: white;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero p {
+      font-size: 20px;
+      line-height: 1.6;
+      margin-bottom: 40px;
+      color: #fffafc;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #ff85a2, #ff5c8d);
+      color: white;
+      padding: 14px 40px;
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: 0 4px 18px rgba(255, 105, 180, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* CARRUSEL DE PRODUCTOS DESTACADOS */
+    .featured-carousel {
+      padding: 100px 20px;
+      background: #fff0f6;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 38px;
+      margin-bottom: 70px;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      width: 90px;
+      height: 4px;
+      background: var(--primary);
+      display: block;
+      margin: 18px auto 0;
+      border-radius: 2px;
+    }
+
+    .carousel-wrapper {
+      position: relative;
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 20px;
+    }
+
+    .carousel {
+      display: flex;
+      transition: transform 0.6s ease-in-out;
+    }
+
+    .carousel-card {
+      min-width: 33.333%;
+      flex: 0 0 33.333%;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: all 0.4s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 20px 40px rgba(236, 72, 153, 0.2);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 22px 15px;
+    }
+
+    .product-info h3 {
+      font-size: 21px;
+      margin-bottom: 10px;
+      color: var(--secondary);
+    }
+
+    .price {
+      font-size: 28px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(236, 72, 153, 0.9);
+      color: white;
+      border: none;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      font-size: 30px;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+
+    .carousel-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .prev-btn {
+      left: 20px;
+    }
+
+    .next-btn {
+      right: 20px;
+    }
+
+    @media (max-width: 992px) {
+      .carousel-card {
+        min-width: 50%;
+        flex: 0 0 50%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .carousel-card {
+        min-width: 100%;
+        flex: 0 0 100%;
+      }
+      
+      .carousel-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 24px;
+      }
+    }
+
+    .features {
+      padding: 100px 20px;
+      background: url('https://i.pinimg.com/1200x/d7/fc/67/d7fc6740a4352cbf473e8f6e177042b6.jpg') center/cover no-repeat;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      text-align: center;
+      padding: 32px;
+      border-radius: 16px;
+      background: var(--light);
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(236, 72, 153, 0.15);
+    }
+
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 32px;
+    }
+
+    footer {
+      background: var(--secondary);
+      color: white;
+      padding: 60px 0 30px;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto 40px;
+    }
+
+    .footer-col h3 {
+      font-size: 20px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .footer-col h3::after {
+      content: '';
+      width: 40px;
+      height: 2px;
+      background: var(--primary);
+      display: block;
+      margin-top: 8px;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .social-links a {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+
+    .social-links a:hover {
+      background: var(--primary);
+      transform: translateY(-3px);
+    }
+
+    .copyright {
+      text-align: center;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 14px;
+      color: #d1d5db;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* CARRITO FLOTANTE */
+    .floating-cart-btn {
+      position: fixed;
+      bottom: 35px;
+      right: 35px;
+      width: 78px;
+      height: 78px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 15px 40px rgba(236, 72, 153, 0.5);
+      cursor: pointer;
+      z-index: 1000;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .floating-cart-btn .badge {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: #ef4444;
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .floating-panel {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 460px;
+      max-width: 100%;
+      height: 92vh;
+      background: white;
+      border-radius: 32px 32px 0 0;
+      box-shadow: 0 -12px 50px rgba(0, 0, 0, 0.22);
+      transform: translateY(100%);
+      transition: 0.5s;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .floating-panel.open {
+      transform: translateY(0);
+    }
+
+    .panel-header {
+      padding: 30px;
+      background: linear-gradient(135deg, #fecaca, #fdb8c0);
+      border-radius: 32px 32px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--secondary);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .panel-close {
+      background: none;
+      border: none;
+      font-size: 40px;
+      cursor: pointer;
+      color: var(--secondary);
+    }
+
+    .panel-body {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 40px;
+    }
+
+    .scheduling-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin: 35px 0;
+    }
+
+    .scheduling-form label {
+      font-size: 16px;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .scheduling-form input,
+    .scheduling-form select {
+      padding: 18px;
+      border: 3px solid var(--primary);
+      border-radius: 20px;
+      font-size: 17px;
+    }
+
+    #halfPaymentInfo {
+      text-align: center;
+      margin: 20px 0;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 20px;
+      display: none;
+    }
+
+    .cart-items {
+      margin: 40px 0;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 20px 0;
+      border-bottom: 2px dashed #fdb8c0;
+      font-size: 18px;
+    }
+
+    .cart-item .remove-item {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .cart-summary p {
+      display: flex;
+      justify-content: space-between;
+      margin: 18px 0;
+      font-size: 19px;
+    }
+
+    .cart-summary .total {
+      font-weight: 700;
+      font-size: 28px;
+      color: var(--secondary);
+    }
+
+    .btn-checkout {
+      width: 100%;
+      padding: 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-size: 22px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 30px;
+    }
+
+    .alert {
+      padding: 20px;
+      border-radius: 20px;
+      margin: 30px 0;
+      text-align: center;
+      font-weight: 600;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"><i class="fas fa-birthday-cake"></i></div>
+        <h1>Pastelería Dulce Sabor</h1>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="catalog.html">Catálogo</a></li>
+          <li><a href="orders.html">Mis Pedidos</a></li>
+          <li><a href="favorites.html">Favoritos</a></li>
+          <li><a href="admin.html" id="adminLink" class="hidden">Admin</a></li>
+        </ul>
+      </nav>
+      <button class="auth-btn" id="authBtn">Iniciar Sesión</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content fade-in">
+      <h1>Delicias que Endulzan tu Vida</h1>
+      <p>Tortas artesanales, postres únicos y amor en cada bocado. Hecho con ingredientes frescos y pasión pastelera.</p>
+      <button class="btn-primary" onclick="window.location.href='catalog.html'">Explorar Productos</button>
+    </div>
+  </section>
+
+  <!-- CARRUSEL DE PRODUCTOS DESTACADOS -->
+  <section class="featured-carousel">
+    <div class="container">
+      <h2 class="section-title fade-in">Productos Destacados</h2>
+      <div class="carousel-wrapper">
+        <button class="carousel-btn prev-btn">‹</button>
+        <div class="carousel" id="featuredCarousel">
+          <div class="carousel-card">
+            <div class="product-card">
+              <img src="https://i.pinimg.com/736x/68/95/13/689513e9353f48419678f9c48a782d9d.jpg" alt="Torta Red Velvet">
+              <div class="product-info">
+                <h3>Pastel fiesta</h3>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-card">
+            <div class="product-card">
+              <img src="https://i.pinimg.com/736x/51/07/24/510724c2a04920611b3285831b383a93.jpg" alt="Torta Chocolate">
+              <div class="product-info">
+                <h3>Pastel de Chocolate Premium</h3>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-card">
+            <div class="product-card">
+              <img src="https://i.pinimg.com/736x/8f/92/26/8f9226d5ca52922519e4ee6aa96d3a59.jpg" alt="Torta Frutas">
+              <div class="product-info">
+                <h3>Pastel de Frutas Frescas</h3>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-card">
+            <div class="product-card">
+              <img src="https://i.pinimg.com/736x/7d/bb/06/7dbb062b4e4ee585b8f684d492b68979.jpg" alt="Cheesecake">
+              <div class="product-info">
+                <h3>Pastel Chocolate</h3>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-card">
+            <div class="product-card">
+              <img src="https://i.pinimg.com/1200x/e0/23/b9/e023b954d83fe5ea0c9e7df99b70e377.jpg" alt="Torta Oreo">
+              <div class="product-info">
+                <h3>Pastel Fresa</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="carousel-btn next-btn">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="container">
+      <h2 class="section-title fade-in">¿Por qué elegirnos?</h2>
+      <div class="features-grid">
+        <div class="feature-card fade-in">
+          <div class="feature-icon"><i class="fas fa-leaf"></i></div>
+          <h3>Ingredientes Naturales</h3>
+          <p>Solo usamos productos frescos y de alta calidad.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon"><i class="fas fa-birthday-cake"></i></div>
+          <h3>Hecho a Mano</h3>
+          <p>Cada torta es una obra de arte, elaborada con amor.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon"><i class="fas fa-truck"></i></div>
+          <h3>Entrega Rápida</h3>
+          <p>Recibe tu pedido en menos de 2 horas.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3>Garantía de Sabor</h3>
+          <p>Si no te encanta, te devolvemos tu dinero.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Dulce Sabor</h3>
+          <p>Tu pastelería de confianza desde 2015. Calidad, sabor y amor en cada bocado.</p>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h3>Enlaces</h3>
+          <ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="catalog.html">Catálogo</a></li>
+            <li><a href="orders.html">Mis Pedidos</a></li>
+            <li><a href="admin.html">Admin</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Contacto</h3>
+          <ul>
+            <li><i class="fas fa-phone"></i> +54 11 1234-5678</li>
+            <li><i class="fas fa-envelope"></i> info@dulcesabor.com</li>
+            <li><i class="fas fa-map-marker-alt"></i> Tierra Colorada Gro</li>
+          </ul>
+        </div>
+      </div>
+      <div class="copyright">
+        &copy; 2025 Pastelería Dulce Sabor. Todos los derechos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <!-- CARRITO FLOTANTE INCRUSTADO -->
+  <div class="floating-cart-btn" id="openCartBtn">
+    <i class="fas fa-shopping-cart"></i>
+    <span class="badge" id="cartBadge">0</span>
+  </div>
+
+  <div class="floating-panel" id="floatingPanel">
+    <div class="panel-header">
+      <span>Tu Pedido</span>
+      <button class="panel-close" id="closePanelBtn">×</button>
+    </div>
+    <div class="panel-body">
+      <form class="scheduling-form">
+        <div><label>Fecha</label><input type="date" id="pickupDate" required></div>
+        <div><label>Hora</label>
+          <select id="pickupTime" required>
+            <option value="">Selecciona</option>
+            <option value="10:00">10:00 AM</option>
+            <option value="11:00">11:00 AM</option>
+            <option value="12:00">12:00 PM</option>
+            <option value="13:00">1:00 PM</option>
+            <option value="14:00">2:00 PM</option>
+            <option value="15:00">3:00 PM</option>
+            <option value="16:00">4:00 PM</option>
+            <option value="17:00">5:00 PM</option>
+          </select>
+        </div>
+        <div style="grid-column:span 2;margin:35px 0;">
+          <label>Teléfono *</label>
+          <input type="tel" id="phoneInput" placeholder="Ingresa tu número" required>
+          <small style="color:#666;">Para coordinar cambios</small>
+        </div>
+      </form>
+
+      <div id="halfPaymentInfo">
+        50% a pagar: <span id="halfAmount">$0.00</span>
+      </div>
+
+      <div class="cart-items" id="cartItems"></div>
+
+      <div class="cart-summary">
+        <p><span>Subtotal:</span> <span id="subtotal">$0.00</span></p>
+        <p><span>Fecha y hora:</span> <span id="scheduledDateTime">-</span></p>
+        <p><span>Teléfono:</span> <span id="displayPhone">-</span></p>
+        <p class="total"><span>50% a pagar:</span> <span id="total">$0.00</span></p>
+      </div>
+
+      <button class="btn-checkout" id="checkoutBtn">Reservar Pedido</button>
+      <div id="panelAlert" class="alert"></div>
+    </div>
+  </div>
+
+  <!-- Firebase + Todo el código del carrito incrustado -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+  <script>
+    const firebaseConfig = { apiKey: "AIzaSyCcP-o0ptLQM5vOOB0O0Z8hZH_KFv3Uvm8", authDomain: "pasteleria-e3386.firebaseapp.com", projectId: "pasteleria-e3386", storageBucket: "pasteleria-e3386.firebasestorage.app", messagingSenderId: "365968659983", appId: "1:365968659983:web:2d904933f8f7a91094f57a" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    const authBtn = document.getElementById('authBtn');
+
+    // Login / Admin
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        const doc = await db.collection('users').doc(user.uid).get();
+        if (doc.exists && doc.data().role === 'admin') {
+          authBtn.textContent = "Panel Admin";
+          authBtn.onclick = () => location.href = "admin.html";
+        } else {
+          authBtn.textContent = "Mi Cuenta";
+          authBtn.onclick = () => location.href = "orders.html";
+        }
+      } else {
+        authBtn.textContent = "Iniciar Sesión";
+        authBtn.onclick = () => location.href = "auth.html";
+      }
+    });
+
+    // Animaciones
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // CARRITO COMPLETO INCRUSTADO
+    document.addEventListener('DOMContentLoaded', () => {
+      const openCartBtn = document.getElementById('openCartBtn');
+      const floatingPanel = document.getElementById('floatingPanel');
+      const closePanelBtn = document.getElementById('closePanelBtn');
+      const cartBadge = document.getElementById('cartBadge');
+      const cartItems = document.getElementById('cartItems');
+      const subtotalEl = document.getElementById('subtotal');
+      const totalEl = document.getElementById('total');
+      const halfAmountEl = document.getElementById('halfAmount');
+      const halfPaymentInfo = document.getElementById('halfPaymentInfo');
+      const displayPhone = document.getElementById('displayPhone');
+      const pickupDate = document.getElementById('pickupDate');
+      const pickupTime = document.getElementById('pickupTime');
+      const phoneInput = document.getElementById('phoneInput');
+      const checkoutBtn = document.getElementById('checkoutBtn');
+      const panelAlert = document.getElementById('panelAlert');
+
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+      function updateCartUI() {
+        const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+        cartBadge.textContent = totalItems;
+        cartBadge.style.display = totalItems > 0 ? 'flex' : 'none';
+        renderCartItems();
+        updateHalfPayment();
+      }
+
+      function renderCartItems() {
+        cartItems.innerHTML = '';
+        let subtotal = 0;
+        cart.forEach((item, i) => {
+          const total = item.price * item.quantity;
+          subtotal += total;
+          let name = `${item.name} ×${item.quantity}`;
+          if (item.dedicatoria) name += `<br><small style="color:#ec4899;">"${item.dedicatoria}"</small>`;
+          if (item.observaciones) name += `<br><small style="color:#9f1239; font-size:13px;"><strong>Nota:</strong> ${item.observaciones}</small>`;
+
+          cartItems.innerHTML += `
+            <div class="cart-item">
+              <div>${name}</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span>$${total.toFixed(2)}</span>
+                <button class="remove-item" onclick="removeItem(${i})">×</button>
+              </div>
+            </div>
+          `;
+        });
+        subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+        totalEl.textContent = `$${(subtotal / 2).toFixed(2)}`;
+      }
+
+      function updateHalfPayment() {
+        const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+        halfAmountEl.textContent = `$${(total / 2).toFixed(2)}`;
+        halfPaymentInfo.style.display = total > 0 ? 'block' : 'none';
+      }
+
+      window.removeItem = (i) => {
+        cart.splice(i, 1);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartUI();
+      };
+
+      phoneInput.addEventListener('input', () => displayPhone.textContent = phoneInput.value.trim() || '-');
+      openCartBtn.onclick = () => floatingPanel.classList.add('open');
+      closePanelBtn.onclick = () => floatingPanel.classList.remove('open');
+
+      checkoutBtn.onclick = async () => {
+        if (cart.length === 0) return alert('Carrito vacío');
+        if (!pickupDate.value || !pickupTime.value) return alert('Selecciona fecha y hora');
+        if (!phoneInput.value.trim()) return alert('Ingresa tu teléfono');
+        if (!auth.currentUser) return alert('Debes iniciar sesión');
+
+        const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+
+        try {
+          await db.collection('orders').add({
+            userId: auth.currentUser.uid,
+            userEmail: auth.currentUser.email,
+            phone: phoneInput.value.trim(),
+            items: cart,
+            total,
+            halfPayment: total / 2,
+            scheduledDate: pickupDate.value,
+            scheduledTime: pickupTime.value,
+            status: 'pending',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          alert('¡Pedido reservado con éxito!');
+          localStorage.removeItem('cart');
+          cart = [];
+          updateCartUI();
+          setTimeout(() => location.href = 'orders.html', 2000);
+        } catch (e) {
+          alert('Error al reservar pedido');
+        }
+      };
+
+      const today = new Date().toISOString().split('T')[0];
+      pickupDate.min = today;
+      pickupDate.value = today;
+
+      auth.onAuthStateChanged(user => {
+        if (user) {
+          db.collection('users').doc(user.uid).get().then(doc => {
+            if (doc.exists && doc.data().phone) {
+              phoneInput.value = doc.data().phone;
+              displayPhone.textContent = doc.data().phone;
+            }
+          });
+        }
+      });
+
+      updateCartUI();
+
+      // CARRUSEL DE PRODUCTOS DESTACADOS
+      const carousel = document.getElementById('featuredCarousel');
+      const prevBtn = document.querySelector('.prev-btn');
+      const nextBtn = document.querySelector('.next-btn');
+      let index = 0;
+
+      const moveCarousel = () => {
+        const offset = -index * 33.333;
+        carousel.style.transform = `translateX(${offset}%)`;
+      };
+
+      nextBtn.onclick = () => {
+        index = (index < carousel.children.length - 3) ? index + 1 : 0;
+        moveCarousel();
+      };
+
+      prevBtn.onclick = () => {
+        index = (index > 0) ? index - 1 : carousel.children.length - 3;
+        moveCarousel();
+      };
+
+      // Auto-avance cada 5 segundos
+      setInterval(() => {
+        index = (index < carousel.children.length - 3) ? index + 1 : 0;
+        moveCarousel();
+      }, 5000);
+    });
+
+    window.onload = () => {
+      loadFeatured();
+    };
+  </script>
+</body>
+
+</html>

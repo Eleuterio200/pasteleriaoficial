@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasteles - Pastelería Dulce Sabor</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #ec4899;
+            --primary-dark: #db2777;
+            --secondary: #9f1239;
+            --light: #fff1f2;
+            --light-alt: #fecaca;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: rgba(254, 202, 202, 0.95);
+            padding: 18px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid white;
+        }
+
+        .logo-icon i {
+            font-size: 32px;
+            color: #9f1239;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 38px;
+            background: linear-gradient(90deg, #9f1239, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav a,
+        nav button {
+            color: var(--secondary);
+            text-decoration: none;
+            margin: 0 18px;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .page-header {
+            text-align: center;
+            padding: 60px 20px 30px;
+            background: linear-gradient(to bottom, #fecaca, #fff1f2);
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 58px;
+            background: linear-gradient(90deg, #9f1239, #ec4899, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 16px 48px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(236, 72, 153, 0.4);
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        .back-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-5px);
+        }
+
+        .anticipo-nota {
+            background: #fff8f8;
+            border: 2px dashed var(--primary);
+            border-radius: 16px;
+            padding: 18px;
+            margin: 30px 40px;
+            text-align: center;
+            font-size: 17px;
+            color: var(--secondary);
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.15);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 40px;
+            padding: 20px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            transition: 0.5s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-20px) scale(1.03);
+            box-shadow: 0 35px 80px rgba(236, 72, 153, 0.4);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            transition: 0.8s;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.15);
+        }
+
+        .product-info {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .product-info h3 {
+            color: var(--secondary);
+            margin: 0 0 12px;
+            font-size: 24px;
+        }
+
+        .price {
+            font-size: 30px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .fav-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 22px;
+            color: #ccc;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+        }
+
+        .fav-btn:hover {
+            transform: scale(1.15);
+            background: white;
+        }
+
+        .fav-btn.active {
+            color: #ec4899;
+            background: white;
+        }
+
+        .fav-btn.active i {
+            animation: heartbeat 1.2s ease-in-out;
+        }
+
+        @keyframes heartbeat {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--secondary), #7c0d2e);
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            margin-top: auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==================== CARRITO FLOTANTE (IGUAL QUE EN LAS DEMÁS PÁGINAS) ==================== */
+        .floating-cart-btn {
+            position: fixed;
+            bottom: 35px;
+            right: 35px;
+            width: 78px;
+            height: 78px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 15px 40px rgba(236, 72, 153, 0.5);
+            cursor: pointer;
+            z-index: 1000;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .floating-cart-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .floating-cart-btn .badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ef4444;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .floating-panel {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 460px;
+            max-width: 100%;
+            height: 92vh;
+            background: white;
+            border-radius: 32px 32px 0 0;
+            box-shadow: 0 -12px 50px rgba(0, 0, 0, 0.22);
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .floating-panel.open {
+            transform: translateY(0);
+        }
+
+        .panel-header {
+            padding: 30px;
+            background: linear-gradient(135deg, #fecaca, #fdb8c0);
+            border-radius: 32px 32px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--secondary);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .panel-close {
+            background: none;
+            border: none;
+            font-size: 40px;
+            cursor: pointer;
+            color: var(--secondary);
+        }
+
+        .panel-body {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        .scheduling-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 35px 0;
+        }
+
+        .scheduling-form label {
+            font-size: 16px;
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .scheduling-form input,
+        .scheduling-form select {
+            padding: 18px;
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            font-size: 17px;
+            width: 100%;
+        }
+
+        #halfPaymentInfo {
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 20px;
+            display: none;
+        }
+
+        .cart-items {
+            margin: 40px 0;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-bottom: 2px dashed #fdb8c0;
+            font-size: 18px;
+        }
+
+        .cart-item .remove-item {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .cart-summary p {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            font-size: 19px;
+        }
+
+        .cart-summary .total {
+            font-weight: 700;
+            font-size: 28px;
+            color: var(--secondary);
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: 20px;
+            margin: 30px 0;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+            background: #fee2e2;
+            color: #991b1b;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon"><i class="fas fa-birthday-cake"></i></div>
+                <h1>Dulce Sabor</h1>
+            </a>
+            <nav>
+                <a href="catalog.html">Catálogo</a>
+                <a href="orders.html">Mis Pedidos</a>
+                <a href="favorites.html">Favoritos</a>
+                <span id="authLink"><a href="auth.html">Iniciar Sesión</a></span>
+                <a href="admin.html" id="adminLink" class="hidden">Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-header">
+        <h2 class="page-title" id="categoryTitle">Cargando...</h2>
+        <a href="catalog.html" class="back-btn">Volver al Catálogo</a>
+    </div>
+
+    <div class="anticipo-nota">
+        Para completar tu pedido con éxito, debes pagar el <strong>50% de anticipo</strong>.
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+        <div style="text-align:center; padding:150px; color:#ec4899;">
+            <i class="fas fa-spinner fa-spin" style="font-size:80px;"></i><br><br>
+            <p style="font-size:24px; font-weight:600;">Cargando pasteles...</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 Pastelería Dulce Sabor</p>
+    </footer>
+
+    <!-- BOTÓN Y PANEL DEL CARRITO -->
+    <div class="floating-cart-btn" id="openCartBtn">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="badge" id="cartBadge">0</span>
+    </div>
+
+    <div class="floating-panel" id="floatingPanel">
+        <div class="panel-header">
+            <span>Tu Pedido</span>
+            <button class="panel-close" id="closePanelBtn">×</button>
+        </div>
+        <div class="panel-body">
+            <form class="scheduling-form">
+                <div><label>Fecha</label><input type="date" id="pickupDate" required></div>
+                <div><label>Hora</label>
+                    <select id="pickupTime" required>
+                        <option value="">Selecciona</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="13:00">1:00 PM</option>
+                        <option value="14:00">2:00 PM</option>
+                        <option value="15:00">3:00 PM</option>
+                        <option value="16:00">4:00 PM</option>
+                        <option value="17:00">5:00 PM</option>
+                    </select>
+                </div>
+                <div style="grid-column: span 2; margin: 35px 0;">
+                    <label>Teléfono *</label>
+                    <input type="tel" id="phoneInput" placeholder="Para coordinar" required>
+                    <small style="color:#666;">Para confirmar cambios</small>
+                </div>
+            </form>
+
+            <div id="halfPaymentInfo">
+                50% a pagar: <span id="halfAmount">$0.00</span>
+            </div>
+
+            <div class="cart-items" id="cartItems"></div>
+
+            <div class="cart-summary">
+                <p><span>Subtotal:</span> <span id="subtotal">$0.00</span></p>
+                <p><span>Fecha y hora:</span> <span id="scheduledDateTime">-</span></p>
+                <p><span>Teléfono:</span> <span id="displayPhone">-</span></p>
+                <p class="total"><span>50% a pagar:</span> <span id="total">$0.00</span></p>
+            </div>
+
+            <button class="btn-checkout" id="checkoutBtn">Reservar Pedido</button>
+            <div id="panelAlert" class="alert"></div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = { apiKey: "AIzaSyCcP-o0ptLQM5vOOB0O0Z8hZH_KFv3Uvm8", authDomain: "pasteleria-e3386.firebaseapp.com", projectId: "pasteleria-e3386", storageBucket: "pasteleria-e3386.firebasestorage.app", messagingSenderId: "365968659983", appId: "1:365968659983:web:2d904933f8f7a91094f57a" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        const categoryTitle = document.getElementById('categoryTitle');
+        const productsGrid = document.getElementById('productsGrid');
+        const adminLink = document.getElementById('adminLink');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const shortCategory = urlParams.get('c') || 'dama';
+        const displayName = urlParams.get('d') || 'Para Dama';
+        categoryTitle.textContent = displayName;
+
+        // Cargar productos
+        async function loadProducts() {
+            productsGrid.innerHTML = `<div style="text-align:center; padding:150px; color:#ec4899;"><i class="fas fa-spinner fa-spin" style="font-size:80px;"></i><br><br><p style="font-size:24px; font-weight:600;">Cargando...</p></div>`;
+
+            try {
+                const snapshot = await db.collection('products').where('category', '==', shortCategory).get();
+                if (snapshot.empty) {
+                    productsGrid.innerHTML = `<div style="text-align:center; padding:160px; color:#9f1239;"><i class="fas fa-heart-broken" style="font-size:70px;"></i><h3>No hay pasteles aún</h3><p>¡Vuelve pronto!</p></div>`;
+                    return;
+                }
+
+                productsGrid.innerHTML = '';
+                snapshot.forEach(doc => {
+                    const p = doc.data();
+                    const productId = doc.id;
+                    const minPrice = p.sizes && p.sizes.length > 0 ? Math.min(...p.sizes.map(s => s.price)) : 0;
+
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.onclick = (e) => {
+                        if (e.target.closest('.fav-btn')) return;
+                        window.location.href = `product.html?id=${productId}&c=${shortCategory}&d=${encodeURIComponent(displayName)}`;
+                    };
+
+                    card.innerHTML = `
+                        <div style="position: relative;">
+                            <img src="${p.image}" alt="${p.name}" loading="lazy">
+                            <button class="fav-btn" id="fav-${productId}" 
+                                onclick="toggleFavorite(event, '${productId}', '${p.name.replace(/'/g, "\\'")}', ${minPrice}, '${p.image}')">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="product-info">
+                            <h3>${p.name}</h3>
+                            <div class="price">Desde $${minPrice.toFixed(2)}</div>
+                        </div>
+                    `;
+
+                    productsGrid.appendChild(card);
+
+                    // Marcar favoritos existentes
+                    auth.onAuthStateChanged(user => {
+                        if (user) {
+                            db.collection('favorites').doc(user.uid).collection('items').doc(productId).get()
+                                .then(favDoc => {
+                                    const btn = document.getElementById(`fav-${productId}`);
+                                    if (btn && favDoc.exists) {
+                                        btn.classList.add('active');
+                                        btn.innerHTML = '<i class="fas fa-heart"></i>';
+                                    }
+                                });
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error(error);
+                productsGrid.innerHTML = `<div style="text-align:center; padding:120px; color:#991b1b;"><i class="fas fa-exclamation-triangle" style="font-size:70px;"></i><h3>Error</h3><p>Recarga la página</p></div>`;
+            }
+        }
+
+        // Favoritos
+        async function toggleFavorite(event, productId, name, price, image) {
+            event.stopPropagation();
+            const user = auth.currentUser;
+            if (!user) {
+                alert('Debes iniciar sesión para guardar favoritos');
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            const favRef = db.collection('favorites').doc(user.uid).collection('items').doc(productId);
+            const btn = document.getElementById(`fav-${productId}`);
+
+            try {
+                const doc = await favRef.get();
+                if (doc.exists) {
+                    await favRef.delete();
+                    btn.classList.remove('active');
+                    btn.innerHTML = '<i class="far fa-heart"></i>';
+                } else {
+                    await favRef.set({ productId, name, price, image, addedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                    btn.classList.add('active');
+                    btn.innerHTML = '<i class="fas fa-heart"></i>';
+                }
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+
+        // Mostrar Admin
+        auth.onAuthStateChanged(async (user) => {
+            if (user && adminLink) {
+                const doc = await db.collection('users').doc(user.uid).get();
+                if (doc.exists && doc.data().role === 'admin') {
+                    adminLink.classList.remove('hidden');
+                }
+            }
+        });
+
+        // ====================== CARRITO COMPLETO ======================
+        document.addEventListener('DOMContentLoaded', () => {
+            const openCartBtn = document.getElementById('openCartBtn');
+            const floatingPanel = document.getElementById('floatingPanel');
+            const closePanelBtn = document.getElementById('closePanelBtn');
+            const cartBadge = document.getElementById('cartBadge');
+            const cartItems = document.getElementById('cartItems');
+            const subtotalEl = document.getElementById('subtotal');
+            const totalEl = document.getElementById('total');
+            const halfAmountEl = document.getElementById('halfAmount');
+            const halfPaymentInfo = document.getElementById('halfPaymentInfo');
+            const displayPhone = document.getElementById('displayPhone');
+            const pickupDate = document.getElementById('pickupDate');
+            const pickupTime = document.getElementById('pickupTime');
+            const phoneInput = document.getElementById('phoneInput');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+            function updateCartUI() {
+                const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+                cartBadge.textContent = totalItems;
+                cartBadge.style.display = totalItems > 0 ? 'flex' : 'none';
+                renderCartItems();
+                updateHalfPayment();
+            }
+
+            function renderCartItems() {
+                cartItems.innerHTML = '';
+                let subtotal = 0;
+                cart.forEach((item, i) => {
+                    const total = item.price * item.quantity;
+                    subtotal += total;
+                    let name = `${item.name} ×${item.quantity}`;
+                    if (item.dedicatoria) name += `<br><small style="color:#ec4899;">“${item.dedicatoria}”</small>`;
+                    if (item.observaciones) name += `<br><small style="color:#9f1239;"><strong>Nota:</strong> ${item.observaciones}</small>`;
+
+                    cartItems.innerHTML += `
+                        <div class="cart-item">
+                            <div>${name}</div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <span>$${total.toFixed(2)}</span>
+                                <button class="remove-item" onclick="removeItem(${i})">×</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+                totalEl.textContent = `$${(subtotal / 2).toFixed(2)}`;
+            }
+
+            function updateHalfPayment() {
+                const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+                halfAmountEl.textContent = `$${(total / 2).toFixed(2)}`;
+                halfPaymentInfo.style.display = total > 0 ? 'block' : 'none';
+            }
+
+            window.removeItem = (i) => {
+                cart.splice(i, 1);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartUI();
+            };
+
+            phoneInput.addEventListener('input', () => displayPhone.textContent = phoneInput.value || '-');
+
+            openCartBtn.onclick = () => floatingPanel.classList.add('open');
+            closePanelBtn.onclick = () => floatingPanel.classList.remove('open');
+
+            checkoutBtn.onclick = async () => {
+                if (cart.length === 0) return alert('El carrito está vacío');
+                if (!pickupDate.value || !pickupTime.value) return alert('Selecciona fecha y hora');
+                if (!phoneInput.value.trim()) return alert('Ingresa tu teléfono');
+                if (!auth.currentUser) return alert('Debes iniciar sesión para reservar');
+
+                const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+
+                try {
+                    await db.collection('orders').add({
+                        userId: auth.currentUser.uid,
+                        userEmail: auth.currentUser.email,
+                        phone: phoneInput.value.trim(),
+                        items: cart,
+                        total,
+                        halfPayment: total / 2,
+                        scheduledDate: pickupDate.value,
+                        scheduledTime: pickupTime.value,
+                        status: 'pending',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                    alert('¡Pedido reservado con éxito! Te redirigimos a tus pedidos...');
+                    localStorage.removeItem('cart');
+                    cart = [];
+                    updateCartUI();
+                    floatingPanel.classList.remove('open');
+                    setTimeout(() => location.href = 'orders.html', 1500);
+                } catch (e) {
+                    alert('Error al reservar el pedido');
+                }
+            };
+
+            const today = new Date().toISOString().split('T')[0];
+            pickupDate.min = today;
+            pickupDate.value = today;
+
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    db.collection('users').doc(user.uid).get().then(doc => {
+                        if (doc.exists && doc.data().phone) {
+                            phoneInput.value = doc.data().phone;
+                            displayPhone.textContent = doc.data().phone;
+                        }
+                    });
+                }
+            });
+
+            updateCartUI();
+        });
+
+        window.onload = () => loadProducts();
+    </script>
+</body>
+
+</html>
